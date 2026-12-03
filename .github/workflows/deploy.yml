@@ -1,0 +1,37 @@
+name: Build y deploy a Azure Web App
+
+on:
+  push:
+    branches: [ main ]       # se ejecuta en cada push a main
+  workflow_dispatch:         # permite ejecutarlo a mano desde GitHub
+
+env:
+  ACR_LOGIN_SERVER: tareafinaltomas.azurecr.io   # Login server de tu ACR
+  IMAGE_NAME: api-tomasmundo                     # nombre de la imagen
+  AZURE_WEBAPP_NAME: mi-app-Tomas                # nombre de tu Web App
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código del repositorio
+        uses: actions/checkout@v6
+
+      - name: Iniciar sesión en Azure Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ env.ACR_LOGIN_SERVER }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: Construir y subir la imagen (etiqueta = commit)
+        run: |
+          docker build -t ${{ env.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}:${{ github.sha }} .
+          docker push ${{ env.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+      - name: Desplegar la nueva imagen en Web App for Containers
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          images: ${{ env.ACR_LOGIN_SERVER }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
