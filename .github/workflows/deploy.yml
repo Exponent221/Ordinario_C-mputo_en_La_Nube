@@ -6,9 +6,9 @@ on:
   workflow_dispatch:         # permite ejecutarlo a mano desde GitHub
 
 env:
-  ACR_LOGIN_SERVER: tareafinaltomas.azurecr.io   # Login server de tu ACR
+  ACR_LOGIN_SERVER: tareafinaltomas.azurecr.io   # Login server del ACR
   IMAGE_NAME: api-tomasmundo                     # nombre de la imagen
-  AZURE_WEBAPP_NAME: mi-app-Tomas                # nombre de tu Web App
+  AZURE_WEBAPP_NAME: mi-app-Tomas                # nombre de la Web App
 
 jobs:
   build-and-deploy:
